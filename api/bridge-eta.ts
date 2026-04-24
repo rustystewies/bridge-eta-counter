@@ -1,3 +1,5 @@
+import type { VercelRequest, VercelResponse } from "@vercel/node";
+
 const GOOGLE_ROUTES_URL = "https://routes.googleapis.com/directions/v2:computeRoutes";
 
 const ORIGIN = {
@@ -43,19 +45,19 @@ function parseDurationToMinutes(duration?: string) {
 }
 
 export default async function handler(
-  request: Request,
-): Promise<Response> {
+  request: VercelRequest,
+  response: VercelResponse,
+): Promise<void> {
   if (request.method !== "GET") {
-    return Response.json({ error: "Method not allowed." }, { status: 405 });
+    response.status(405).json({ error: "Method not allowed." });
+    return;
   }
 
   const apiKey = process.env.GOOGLE_MAPS_API_KEY;
 
   if (!apiKey) {
-    return Response.json(
-      { error: "GOOGLE_MAPS_API_KEY is not configured." },
-      { status: 500 },
-    );
+    response.status(500).json({ error: "GOOGLE_MAPS_API_KEY is not configured." });
+    return;
   }
 
   try {
@@ -77,39 +79,30 @@ export default async function handler(
     const data = (await routesResponse.json()) as RouteApiResponse;
 
     if (!routesResponse.ok) {
-      return Response.json(
-        {
-          error:
-            data.error?.message ?? "Google Routes API request failed.",
-        },
-        { status: routesResponse.status },
-      );
+      response.status(routesResponse.status).json({
+        error: data.error?.message ?? "Google Routes API request failed.",
+      });
+      return;
     }
 
     const route = data.routes?.[0];
     const minutes = parseDurationToMinutes(route?.duration);
 
     if (!route || minutes === null) {
-      return Response.json(
-        { error: "No valid route data returned from Google Routes API." },
-        { status: 502 },
-      );
+      response.status(502).json({
+        error: "No valid route data returned from Google Routes API.",
+      });
+      return;
     }
 
-    return Response.json(
-      {
-        minutes,
-        durationText: `${minutes} min`,
-        lastUpdated: new Date().toISOString(),
-      },
-      { status: 200 },
-    );
+    response.status(200).json({
+      minutes,
+      durationText: `${minutes} min`,
+      lastUpdated: new Date().toISOString(),
+    });
   } catch (error) {
     console.error("Bridge ETA API error:", error);
 
-    return Response.json(
-      { error: "Unable to fetch bridge ETA right now." },
-      { status: 500 },
-    );
+    response.status(500).json({ error: "Unable to fetch bridge ETA right now." });
   }
 }
