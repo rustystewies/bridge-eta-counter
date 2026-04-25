@@ -1,6 +1,6 @@
 # bridge-eta-counter
 
-Simple Vite + React + TypeScript app for Vercel that shows the current traffic-aware drive time across the I-5 bridge from Vancouver, WA to Portland, OR.
+Simple Vite + React + TypeScript app for Vercel that shows current traffic-aware drive times across the I-5 bridge in both directions.
 
 ## Stack
 
@@ -31,13 +31,13 @@ Simple Vite + React + TypeScript app for Vercel that shows the current traffic-a
 
 3. Set `GOOGLE_MAPS_API_KEY` in `.env.local`.
 
-4. Start the local Vercel development server:
+4. Start the local development server:
 
    ```bash
-   vercel dev
+   npm run dev
    ```
 
-   This serves the Vite frontend and the `/api/bridge-eta` serverless function together so the browser can call the local API route.
+   The Vite dev server includes a local `/api/bridge-eta` middleware so the browser can call the same JSON API shape used in production.
 
 ## Deploying to Vercel
 
@@ -49,14 +49,26 @@ Simple Vite + React + TypeScript app for Vercel that shows the current traffic-a
 
 - The Google Routes API must be enabled in your Google Cloud project or the serverless function will fail.
 - The frontend calls `/api/bridge-eta` only. The Google API key stays on the server.
-- The API uses a fixed origin near Esther Short Park in downtown Vancouver, WA and a fixed destination near Delta Park on the south side of the I-5 bridge in Portland, OR.
+- The API uses fixed points near Esther Short Park in downtown Vancouver, WA and Delta Park on the south side of the I-5 bridge in Portland, OR.
 
 ## API response shape
 
 ```json
 {
-  "minutes": 9,
-  "durationText": "9 min",
+  "directions": [
+    {
+      "id": "southbound",
+      "label": "Vancouver \u2192 Portland",
+      "minutes": 9,
+      "durationText": "9 min"
+    },
+    {
+      "id": "northbound",
+      "label": "Portland \u2192 Vancouver",
+      "minutes": 11,
+      "durationText": "11 min"
+    }
+  ],
   "lastUpdated": "2026-04-23T00:00:00.000Z"
 }
 ```
