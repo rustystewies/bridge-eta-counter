@@ -1,12 +1,47 @@
 import { useEffect, useState } from "react";
 
 type BridgeEtaResponse = {
-  minutes: number;
-  durationText: string;
+  directions: Array<{
+    id: "southbound" | "northbound";
+    label: string;
+    minutes: number;
+    durationText: string;
+  }>;
   lastUpdated: string;
 };
 
 const REFRESH_INTERVAL_MS = 60_000;
+
+function formatErrorMessage(value: unknown) {
+  if (typeof value === "string") {
+    return value;
+  }
+
+  if (
+    value &&
+    typeof value === "object" &&
+    "message" in value &&
+    typeof value.message === "string"
+  ) {
+    return value.message;
+  }
+
+  if (value) {
+    return JSON.stringify(value);
+  }
+
+  return null;
+}
+
+async function readJsonResponse<T>(response: Response) {
+  const contentType = response.headers.get("content-type") ?? "";
+
+  if (!contentType.includes("application/json")) {
+    throw new Error("Bridge ETA API returned a non-JSON response.");
+  }
+
+  return (await response.json()) as T;
+}
 
 function formatUpdatedAt(value: string | null) {
   if (!value) {
@@ -43,14 +78,15 @@ export default function App() {
       });
 
       if (!response.ok) {
-        const errorBody = (await response.json().catch(() => null)) as
-          | { error?: string }
-          | null;
+        const errorBody = await readJsonResponse<{ error?: unknown }>(
+          response,
+        ).catch(() => null);
+        const errorMessage = formatErrorMessage(errorBody?.error);
 
-        throw new Error(errorBody?.error ?? "Unable to fetch bridge ETA.");
+        throw new Error(errorMessage ?? "Unable to fetch bridge ETA.");
       }
 
-      const nextData = (await response.json()) as BridgeEtaResponse;
+      const nextData = await readJsonResponse<BridgeEtaResponse>(response);
       setData(nextData);
     } catch (err) {
       const message =
@@ -76,7 +112,7 @@ export default function App() {
     <main className="page-shell">
       <section className="eta-card">
         <p className="eyebrow">Live Traffic Estimate</p>
-        <h1>I-5 Bridge: Vancouver → Portland</h1>
+        <h1>I-5 Bridge Travel Times</h1>
 
         <div className="eta-panel" aria-live="polite">
           {loading ? (
@@ -88,9 +124,19 @@ export default function App() {
             </>
           ) : (
             <>
-              <p className="eta-value">{data?.minutes ?? "--"}</p>
-              <p className="eta-unit">minutes</p>
-              <p className="duration-text">{data?.durationText}</p>
+              {data?.directions.map((direction) => (
+                <div className="direction-row" key={direction.id}>
+                  <div>
+                    <p className="direction-label">{direction.label}</p>
+                    <p className="duration-text">{direction.durationText}</p>
+                  </div>
+
+                  <div className="eta-metric">
+                    <p className="eta-value">{direction.minutes}</p>
+                    <p className="eta-unit">min</p>
+                  </div>
+                </div>
+              ))}
             </>
           )}
         </div>

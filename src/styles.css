@@ -64,15 +64,41 @@ h1 {
 
 .eta-panel {
   margin-top: 1.5rem;
-  padding: 1.5rem 1.25rem;
+  padding: 0.6rem;
   border-radius: 1.25rem;
   background: linear-gradient(180deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.9));
-  text-align: center;
+}
+
+.direction-row {
+  min-height: 7.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem;
+  border-radius: 1rem;
+}
+
+.direction-row + .direction-row {
+  border-top: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.direction-label {
+  margin: 0;
+  font-size: clamp(1.05rem, 4vw, 1.35rem);
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.eta-metric {
+  flex: 0 0 auto;
+  min-width: 7.5rem;
+  text-align: right;
 }
 
 .eta-value {
   margin: 0;
-  font-size: clamp(4.5rem, 22vw, 7rem);
+  font-size: clamp(3rem, 14vw, 5.25rem);
   font-weight: 800;
   line-height: 0.95;
 }
@@ -81,19 +107,20 @@ h1 {
 .duration-text,
 .status-text,
 .error-detail,
+.direction-label,
 .footer-label,
 .footer-value {
   margin: 0;
 }
 
 .eta-unit {
-  margin-top: 0.5rem;
-  font-size: 1.1rem;
+  margin-top: 0.25rem;
+  font-size: 1rem;
   color: #cbd5e1;
 }
 
 .duration-text {
-  margin-top: 0.35rem;
+  margin-top: 0.25rem;
   color: #7dd3fc;
 }
 
@@ -167,5 +194,14 @@ h1 {
 
   .refresh-button {
     width: 100%;
+  }
+
+  .direction-row {
+    min-height: 0;
+    align-items: flex-start;
+  }
+
+  .eta-metric {
+    min-width: 5.4rem;
   }
 }
